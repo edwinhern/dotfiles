@@ -1,12 +1,12 @@
 [tools]
 actionlint = "1.7.12"
-bats = "1.13.0"
-chezmoi = "2.70.3"
-prettier = "3.8.3"
+bats = "1.14.0"
+chezmoi = "2.74.2"
+prettier = "3.10.1"
 shellcheck = "0.11.0"
-shfmt = "3.13.1"
+shfmt = "3.14.1"
 taplo = "0.10.0"
-"aqua:numtide/treefmt" = "2.5.0"
+"aqua:numtide/treefmt" = "2.6.0"
 
 [tasks.diff]
 description = "Preview chezmoi changes from this source tree"
