@@ -1,4 +1,4 @@
-# Plugins are cloned by chezmoi (see home/.chezmoiexternal.toml).
+# Plugins are cloned by chezmoi (see home/.chezmoiexternal.yaml).
 
 plugins_dir="${ZDOTDIR:-$HOME/.config/zsh}/plugins"
 
