@@ -34,7 +34,6 @@ packages:
       - notion
       - synology-drive
       - tailscale-app
-      - spotify
     mas:
       - name: Klack
         id: 6446206067
