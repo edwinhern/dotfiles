@@ -4,6 +4,7 @@
 # @description vscode.yaml hash: {{ include ".chezmoidata/vscode.yaml" | sha256sum }}
 set -uo pipefail
 
+{{ template "homebrew-shellenv" . }}
 command -v code >/dev/null 2>&1 || { echo "error: code not found. Run 'Shell Command: Install code command in PATH' in VS Code." >&2; exit 1; }
 
 failed=()

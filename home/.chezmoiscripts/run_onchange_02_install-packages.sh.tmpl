@@ -4,6 +4,7 @@
 # @description packages.yaml hash: {{ include ".chezmoidata/packages.yaml" | sha256sum }}
 set -euo pipefail
 
+{{ template "homebrew-shellenv" . }}
 command -v brew >/dev/null 2>&1 || { echo "error: brew not found" >&2; exit 1; }
 
 brew update
