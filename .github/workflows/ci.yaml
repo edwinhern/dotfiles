@@ -31,3 +31,49 @@ jobs:
       - uses: jdx/mise-action@e6a8b3978addb5a52f2b4cd9d91eafa7f0ab959d # v4.2.0
       - name: Dry-run apply
         run: mise apply-dry-run
+
+  bootstrap_scripts:
+    name: Bootstrap scripts (fresh shell)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      MISE_GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      # mise-action only provides chezmoi for rendering. The scripts themselves
+      # run without it on PATH (see run-clean.sh below).
+      - uses: jdx/mise-action@e6a8b3978addb5a52f2b4cd9d91eafa7f0ab959d # v4.2.0
+      - name: Render scripts
+        run: |
+          mkdir -p "$RUNNER_TEMP/scripts"
+          # Install only mise from Homebrew. The job tests PATH handling between
+          # scripts, not the full cask list, and mas needs an App Store sign-in.
+          chezmoi execute-template --source "$PWD/home" \
+            --override-data '{"packages":{"homebrew":{"formulas":["mise"],"casks":[],"mas":[]}}}' \
+            <home/.chezmoiscripts/run_onchange_02_install-packages.sh.tmpl >"$RUNNER_TEMP/scripts/02.sh"
+          chezmoi execute-template --source "$PWD/home" \
+            <home/.chezmoiscripts/run_onchange_after_03_install-mise-tools.sh.tmpl >"$RUNNER_TEMP/scripts/03.sh"
+          chezmoi execute-template --source "$PWD/home" \
+            <home/.chezmoiscripts/run_onchange_after_06_install-ai-skills.sh.tmpl >"$RUNNER_TEMP/scripts/06.sh"
+          # Run each script the way chezmoi does on a fresh Mac: from $HOME with
+          # a bare system PATH and no Homebrew, mise, or node. The token only
+          # avoids GitHub API rate limits when mise downloads tools.
+          cat >"$RUNNER_TEMP/scripts/run-clean.sh" <<'SH'
+          #!/usr/bin/env bash
+          cd "$HOME" || exit 1
+          exec env -i HOME="$HOME" USER="$USER" TMPDIR="${TMPDIR:-/tmp}" \
+            MISE_GITHUB_TOKEN="$MISE_GITHUB_TOKEN" \
+            PATH=/usr/bin:/bin:/usr/sbin:/sbin bash "$@"
+          SH
+      - name: Write mise config
+        # chezmoi applies files before after_ scripts, so script 03 sees this.
+        run: |
+          mkdir -p "$HOME/.config/mise"
+          chezmoi cat --source "$PWD" "$HOME/.config/mise/config.toml" >"$RUNNER_TEMP/mise-config.toml"
+          mv "$RUNNER_TEMP/mise-config.toml" "$HOME/.config/mise/config.toml"
+      - name: Script 02 (Homebrew packages)
+        run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/02.sh"
+      - name: Script 03 (mise tools)
+        run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/03.sh"
+      - name: Script 06 (AI skills)
+        run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/06.sh"

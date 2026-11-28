@@ -1,0 +1,7 @@
+# Put Homebrew on PATH. chezmoi runs scripts with the caller's environment, and
+# on a fresh Apple Silicon Mac the shell that ran the installer in script 01
+# never sourced `brew shellenv`, so /opt/homebrew/bin is missing until a new
+# login shell starts.
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
