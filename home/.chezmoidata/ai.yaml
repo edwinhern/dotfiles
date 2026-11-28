@@ -1,8 +1,27 @@
+# Claude Code plugins, installed at user scope.
+#
+# `id` is <plugin>@<marketplace>, with the marketplace named in the repo's
+# .claude-plugin/marketplace.json. `repo` registers that marketplace; omit it for
+# claude-plugins-official, which Claude Code already knows. settings.json enables
+# every listed plugin and Claude Code installs and auto-updates them itself.
+# Removing an entry disables the plugin on the next apply, and script 06
+# uninstalls it so Claude Code deletes its cache 14 days later.
+#
+# disabled: true registers the marketplace without enabling the plugin. Enable it
+# for one repo with `claude plugin install <id> --scope local` from that repo, or
+# drop the flag to turn it on everywhere.
+#
+# Plugins wanted in Claude Desktop and claude.ai too (context7, humanizer,
+# i-have-adhd) belong on the claude.ai account instead. They sync into Claude Code as
+# <name>@synced, so listing them here would load them twice.
 ai:
-  skills:
-    - source: blader/humanizer
-      skill: humanizer
-    - source: juliusbrussee/skills
-      skill: interface-kit
-    - source: upstash/context7
-      skill: context7-cli
+  plugins:
+    - id: ponytail@ponytail
+      repo: dietrichgebert/ponytail
+      disabled: true
+    - id: mattpocock-skills@mattpocock
+      repo: mattpocock/skills
+      disabled: true
+    # Terminal theme, matching Ghostty and VS Code. Selected in settings.json.
+    - id: catppuccin@claude-themes
+      repo: matcra587/claude-themes

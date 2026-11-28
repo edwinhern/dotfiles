@@ -54,7 +54,7 @@ jobs:
           chezmoi execute-template --source "$PWD/home" \
             <home/.chezmoiscripts/run_onchange_after_03_install-mise-tools.sh.tmpl >"$RUNNER_TEMP/scripts/03.sh"
           chezmoi execute-template --source "$PWD/home" \
-            <home/.chezmoiscripts/run_onchange_after_06_install-ai-skills.sh.tmpl >"$RUNNER_TEMP/scripts/06.sh"
+            <home/.chezmoiscripts/run_onchange_after_06_sync-claude-plugins.sh.tmpl >"$RUNNER_TEMP/scripts/06.sh"
           # Run each script the way chezmoi does on a fresh Mac: from $HOME with
           # a bare system PATH and no Homebrew, mise, or node. The token only
           # avoids GitHub API rate limits when mise downloads tools.
@@ -75,5 +75,5 @@ jobs:
         run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/02.sh"
       - name: Script 03 (mise tools)
         run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/03.sh"
-      - name: Script 06 (AI skills)
+      - name: Script 06 (Claude plugins)
         run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/06.sh"
