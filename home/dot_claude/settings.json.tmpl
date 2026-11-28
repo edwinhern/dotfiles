@@ -1,3 +1,10 @@
+{{- /* Plugins come from .chezmoidata/ai.yaml. */ -}}
+{{- $enabled := dict -}}
+{{- $marketplaces := dict -}}
+{{- range .ai.plugins -}}
+{{-   if get . "repo" }}{{ $_ := set $marketplaces (splitList "@" .id | last) (dict "source" (dict "source" "github" "repo" .repo) "autoUpdate" true) }}{{ end -}}
+{{-   if not (get . "disabled") }}{{ $_ := set $enabled .id true }}{{ end -}}
+{{- end -}}
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "cleanupPeriodDays": 365,
@@ -19,6 +26,8 @@
     "MAX_MCP_OUTPUT_TOKENS": "25000"
   },
   "includeCoAuthoredBy": false,
+  "enabledPlugins": {{ $enabled | toPrettyJson | trimSuffix "\n" | indent 2 | trimPrefix "  " }},
+  "extraKnownMarketplaces": {{ $marketplaces | toPrettyJson | trimSuffix "\n" | indent 2 | trimPrefix "  " }},
   "permissions": {
     "allow": [
       "Bash(awk:*)",
@@ -26,7 +35,6 @@
       "Bash(bats:*)",
       "Bash(brew:*)",
       "Bash(bun:*)",
-      "Bash(ctx7 *)",
       "Bash(uv:*)",
       "Bash(uvx:*)",
       "Bash(ruff:*)",
@@ -151,9 +159,11 @@
       "Bash(rm:*)",
       "Bash(eval:*)"
     ],
-    "defaultMode": "acceptEdits"
+    "defaultMode": "auto"
   },
   "model": "best",
+  "effortLevel": "high",
+  "theme": "custom:catppuccin:catppuccin-mocha",
   "statusLine": {
     "type": "command",
     "command": "sh ~/.claude/statusline-command.sh",
@@ -167,5 +177,15 @@
   "showThinkingSummaries": true,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
-  "autoScrollEnabled": true
+  "autoScrollEnabled": true,
+  "agentPushNotifEnabled": true,
+  "inputNeededNotifEnabled": true,
+  "pluginConfigs": {
+    "ponytail@ponytail": {
+      "options": {
+        "ledger": true,
+        "sendNames": true
+      }
+    }
+  }
 }

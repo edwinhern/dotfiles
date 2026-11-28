@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# @file run_onchange_after_06_sync-claude-plugins.sh
+# @brief Uninstall user-scope Claude Code plugins that ai.yaml no longer lists.
+# @description settings.json enables the plugins in ai.yaml, and Claude Code
+#   installs and updates them on its own. By the time this runs, chezmoi has
+#   already written settings.json without any removed plugin, which disables it.
+#   Uninstalling marks the plugin's cache, and Claude Code deletes it 14 days
+#   later. Plugins synced from claude.ai and project or local installs are left
+#   alone.
+#   ai.yaml hash: {{ include ".chezmoidata/ai.yaml" | sha256sum }}
+set -uo pipefail
+
+{{ template "homebrew-shellenv" . }}
+command -v claude >/dev/null 2>&1 || { echo "warn: claude not on PATH, skipping plugin sync" >&2; exit 0; }
+
+wanted=({{ range .ai.plugins }}{{ if not (get . "disabled") }} "{{ .id }}"{{ end }}{{ end }} )
+
+# @skills-dir entries are folders under ~/.claude/skills, not marketplace installs.
+claude plugin list --json |
+  jq -r '.[] | select(.scope == "user" and (.id | endswith("@skills-dir") | not)) | .id' |
+  while read -r id; do
+    [[ " ${wanted[*]:-} " == *" $id "* ]] && continue
+    claude plugin uninstall "$id" --scope user --yes || echo "warn: failed to uninstall $id" >&2
+  done

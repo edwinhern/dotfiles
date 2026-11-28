@@ -14,6 +14,7 @@
   "workbench.colorTheme": "Catppuccin Mocha",
   "workbench.iconTheme": "catppuccin-mocha",
   "workbench.sideBar.location": "right",
+  "workbench.startupEditor": "none",
 
   // Editor Settings
   "editor.cursorBlinking": "solid",
@@ -48,17 +49,6 @@
   "github.copilot.editor.enableCodeActions": true,
   "github.copilot.nextEditSuggestions.enabled": true,
   "github.copilot.renameSuggestions.triggerAutomatically": true,
-  "github.copilot.chat.commitMessageGeneration.instructions": [
-    {
-      "text": "Use Conventional Commits format `<type>: <description>` with a type such as feat, fix, refactor, docs, test, chore, perf, build, style, or ci."
-    },
-    {
-      "text": "Write the subject in imperative mood and keep it under 50 characters."
-    },
-    {
-      "text": "Add a one-line body only when it explains the why. Describe only the staged changes and never include test plans."
-    }
-  ],
 
   // AI Code Settings
   "gitlens.gitkraken.mcp.autoEnabled": false,

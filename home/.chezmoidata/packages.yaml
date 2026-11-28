@@ -27,9 +27,11 @@ packages:
       - rectangle
       - superwhisper
       - visual-studio-code
+      - claude
       - claude-code
       - cleanshot
       - discord
+      - notion
       - synology-drive
       - tailscale-app
       - spotify
