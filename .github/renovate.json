@@ -5,14 +5,36 @@
   "schedule": ["before 6am on friday"],
   "labels": ["dependencies"],
   "prConcurrentLimit": 3,
+  "dependencyDashboardApproval": false,
   "packageRules": [
     {
+      "description": "Tools that CI installs and exercises via mise check.",
       "matchManagers": ["mise"],
-      "groupName": "mise toolchain"
+      "matchFileNames": ["mise.toml"],
+      "groupName": "mise ci tools"
+    },
+    {
+      "description": "Global tools chezmoi installs on the Mac; CI does not run them.",
+      "matchManagers": ["mise"],
+      "matchFileNames": ["home/dot_config/mise/config.toml"],
+      "groupName": "mise home tools"
     },
     {
       "matchManagers": ["github-actions"],
       "groupName": "github actions"
+    },
+    {
+      "description": "Python feature releases can break pipx and venv installs, so they get their own gated branch.",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["python"],
+      "matchUpdateTypes": ["major", "minor"],
+      "groupName": "python",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Majors wait for approval on the Dependency Dashboard.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
     }
   ]
 }
