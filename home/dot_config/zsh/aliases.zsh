@@ -9,6 +9,5 @@ alias ll="ls -al"
 alias ozh='code ${ZDOTDIR:-$HOME}/.zshrc'
 # shellcheck disable=SC2139
 alias szh='source ${ZDOTDIR:-$HOME}/.zshrc'
-alias kp="killport"
 alias ".."="cd .."
 alias update="brew update && brew upgrade && brew cleanup && mise upgrade"

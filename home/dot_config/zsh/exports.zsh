@@ -7,6 +7,6 @@ export EDITOR="code --wait"
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 
-# chezmoi decrypts ~/.secrets.local from age-encrypted source state; never commit it.
+# Optional machine-local secrets, kept outside chezmoi; never commit it.
 # shellcheck source=/dev/null
 [[ -f ~/.secrets.local ]] && source ~/.secrets.local
