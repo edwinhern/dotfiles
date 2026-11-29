@@ -1,4 +1,4 @@
-# Applied to ~/.Brewfile. Script 02 installs it on change; check drift with
+# Applied to ~/.Brewfile. Script 01 installs it on change; check drift with
 # `brew bundle check --global` and preview removals with `brew bundle cleanup --global`.
 
 brew "dockutil"

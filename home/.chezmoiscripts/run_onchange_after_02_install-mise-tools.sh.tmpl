@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# @file run_onchange_after_02_install-mise-tools.sh
+# @brief Install tools declared in the mise config.
+#        Runs after files are applied so ~/.config/mise/config.toml exists.
+# @description mise config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+set -euo pipefail
+
+# chezmoi keeps the caller's PATH, which lacks Homebrew on a fresh Mac.
+export PATH="/opt/homebrew/bin:$PATH"
+command -v mise >/dev/null 2>&1 || { echo "error: mise not found. Install it with Homebrew (script 01)." >&2; exit 1; }
+
+mise install --yes

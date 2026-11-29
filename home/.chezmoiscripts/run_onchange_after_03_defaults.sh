@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# @file run_onchange_05_defaults.sh
+# @file run_onchange_after_03_defaults.sh
 # @brief Apply macOS Finder, Dock, screenshot, and browser defaults.
 set -euo pipefail
 
-{{ template "homebrew-shellenv" . }}
+# chezmoi keeps the caller's PATH, which lacks Homebrew on a fresh Mac.
+export PATH="/opt/homebrew/bin:$PATH"
 # Best-effort commands below end in `|| true` because they exit non-zero when
 # the target app is not running or not installed.
 osascript -e 'tell application "System Settings" to quit' || true

@@ -3,8 +3,7 @@
 # files (.prettierignore, taplo.toml) are needed at the repo root.
 #
 # Chezmoi templates (*.tmpl) hold Go template syntax that these formatters
-# cannot parse. Vendored bats libraries under tests/test_helpers are third
-# party and stay unformatted.
+# cannot parse.
 
 [formatter.shfmt]
 command = "shfmt"
@@ -16,10 +15,10 @@ excludes = ["*.tmpl"]
 command = "prettier"
 options = ["--write"]
 includes = ["*.md", "*.yaml", "*.yml", "*.json"]
-excludes = ["*.tmpl", "tests/test_helpers/**"]
+excludes = ["*.tmpl"]
 
 [formatter.taplo]
 command = "taplo"
 options = ["fmt"]
 includes = ["*.toml"]
-excludes = ["*.tmpl", "tests/test_helpers/**"]
+excludes = ["*.tmpl"]

@@ -4,7 +4,7 @@
 # .claude-plugin/marketplace.json. `repo` registers that marketplace; omit it for
 # claude-plugins-official, which Claude Code already knows. settings.json enables
 # every listed plugin and Claude Code installs and auto-updates them itself.
-# Removing an entry disables the plugin on the next apply, and script 06
+# Removing an entry disables the plugin on the next apply, and script 04
 # uninstalls it so Claude Code deletes its cache 14 days later.
 #
 # disabled: true registers the marketplace without enabling the plugin. Enable it

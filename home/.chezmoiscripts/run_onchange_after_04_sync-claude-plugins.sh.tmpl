@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# @file run_onchange_after_06_sync-claude-plugins.sh
+# @file run_onchange_after_04_sync-claude-plugins.sh
 # @brief Uninstall user-scope Claude Code plugins that ai.yaml no longer lists.
 # @description settings.json enables the plugins in ai.yaml, and Claude Code
 #   installs and updates them on its own. By the time this runs, chezmoi has
@@ -10,7 +10,8 @@
 #   ai.yaml hash: {{ include ".chezmoidata/ai.yaml" | sha256sum }}
 set -uo pipefail
 
-{{ template "homebrew-shellenv" . }}
+# chezmoi keeps the caller's PATH, which lacks Homebrew on a fresh Mac.
+export PATH="/opt/homebrew/bin:$PATH"
 command -v claude >/dev/null 2>&1 || { echo "warn: claude not on PATH, skipping plugin sync" >&2; exit 0; }
 
 # settings.json.tmpl owns the enabled/disabled rule; read its result instead of repeating it.

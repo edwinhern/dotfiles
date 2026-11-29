@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# @file run_onchange_after_01_install-packages.sh
+# @brief Install Homebrew if missing, then everything in ~/.Brewfile.
+# @description Runs after chezmoi writes ~/.Brewfile, and again whenever it changes.
+#   Brewfile hash: {{ include "dot_Brewfile" | sha256sum }}
+set -euo pipefail
+
+# chezmoi keeps the caller's PATH, which lacks Homebrew on a fresh Mac.
+export PATH="/opt/homebrew/bin:$PATH"
+
+if ! command -v brew >/dev/null 2>&1; then
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+
+brew update
+brew bundle --global

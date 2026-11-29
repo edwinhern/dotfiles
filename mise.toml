@@ -46,6 +46,11 @@ git ls-files '*.sh' '*.zsh' '*.zshrc' | xargs shellcheck
 # subshells) trip info-level checks that are not real bugs.
 git ls-files '*.bats' | xargs shellcheck --severity=warning
 
+# Script templates hold Go template syntax, so lint what chezmoi renders instead.
+for script in $(git ls-files 'home/.chezmoiscripts/*.tmpl'); do
+  chezmoi execute-template --source home <"$script" | shellcheck --shell=bash -
+done
+
 # actionlint checks workflow semantics that treefmt cannot: expression syntax,
 # runner labels, job needs, and shellcheck over embedded run: scripts. It finds
 # .github/workflows on its own and picks up the shellcheck installed above.

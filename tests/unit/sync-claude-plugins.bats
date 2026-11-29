@@ -1,14 +1,13 @@
 #!/usr/bin/env bats
 # @file tests/unit/sync-claude-plugins.bats
-# @brief Script 06 uninstalls only user-scope plugins that settings.json does not enable.
+# @brief Script 04 uninstalls only user-scope plugins that settings.json does not enable.
 
-load '../test_helpers/load.bash'
-load '../test_helpers/templates.bash'
+load '../helpers'
 
 setup() {
   export HOME="$BATS_TEST_TMPDIR"
   mkdir -p "$HOME/.claude"
-  render_chezmoi_template "$DOTFILES_ROOT/home/.chezmoiscripts/run_onchange_after_06_sync-claude-plugins.sh.tmpl" >"$BATS_TEST_TMPDIR/06.sh"
+  render_chezmoi_template "$DOTFILES_ROOT/home/.chezmoiscripts/run_onchange_after_04_sync-claude-plugins.sh.tmpl" >"$BATS_TEST_TMPDIR/04.sh"
 
   # An exported function beats PATH, so the real claude CLI never runs even
   # after the script prepends /opt/homebrew/bin.
@@ -25,15 +24,11 @@ setup() {
 @test "uninstalls only user plugins missing from enabledPlugins" {
   echo '{"enabledPlugins":{"keep@m":true}}' >"$HOME/.claude/settings.json"
 
-  run bash "$BATS_TEST_TMPDIR/06.sh"
-  assert_success
-
-  run cat "$BATS_TEST_TMPDIR/calls"
-  assert_output 'claude plugin uninstall drop@m --scope user --yes'
+  run -0 bash "$BATS_TEST_TMPDIR/04.sh"
+  [ "$(cat "$BATS_TEST_TMPDIR/calls")" = 'claude plugin uninstall drop@m --scope user --yes' ]
 }
 
 @test "missing settings.json aborts without uninstalling anything" {
-  run bash "$BATS_TEST_TMPDIR/06.sh"
-  assert_failure
+  run -1 bash "$BATS_TEST_TMPDIR/04.sh"
   [ ! -e "$BATS_TEST_TMPDIR/calls" ]
 }

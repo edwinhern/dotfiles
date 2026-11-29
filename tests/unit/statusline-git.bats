@@ -5,7 +5,7 @@
 #        statusline fixtures use a nonexistent current_dir, so `cd "$current_dir"`
 #        fails there and this code path is otherwise never reached.
 
-load '../test_helpers/load.bash'
+load '../helpers'
 
 STATUSLINE="$DOTFILES_ROOT/home/dot_claude/statusline-command.sh"
 
@@ -29,18 +29,14 @@ setup() {
 }
 
 @test "renders branch with staged and modified counts" {
-  run sh "$STATUSLINE" <"$INPUT"
-  assert_success
-  assert_line --partial 'myrepo'
-  assert_line --partial 'feature-x'
-  assert_line --partial '+1'
-  assert_line --partial '~1'
+  run -0 sh "$STATUSLINE" <"$INPUT"
+  has "${lines[1]}" 'myrepo'
+  has "${lines[1]}" 'feature-x'
+  has "${lines[1]}" '+1'
+  has "${lines[1]}" '~1'
 }
 
 @test "renders the rate-limit bar for the given percentage" {
-  run sh "$STATUSLINE" <"$INPUT"
-  assert_success
-  assert_line --partial '5h'
-  assert_line --partial '█████░░░░░'
-  assert_line --partial '50%'
+  run -0 sh "$STATUSLINE" <"$INPUT"
+  has "${lines[0]}" '5h █████░░░░░ 50%'
 }
