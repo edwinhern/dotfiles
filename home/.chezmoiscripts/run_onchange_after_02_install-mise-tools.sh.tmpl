@@ -7,6 +7,5 @@ set -euo pipefail
 
 # chezmoi keeps the caller's PATH, which lacks Homebrew on a fresh Mac.
 export PATH="/opt/homebrew/bin:$PATH"
-command -v mise >/dev/null 2>&1 || { echo "error: mise not found. Install it with Homebrew (script 01)." >&2; exit 1; }
 
 mise install --yes

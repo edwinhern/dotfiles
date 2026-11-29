@@ -32,25 +32,22 @@ defaults write com.apple.dock autohide-delay -float 0
 # Recent apps get their own section between two divider lines.
 defaults write com.apple.dock show-recents -bool true
 
-if command -v dockutil >/dev/null 2>&1; then
-  dockutil --no-restart --remove all >/dev/null 2>&1 || true
-  for app in \
-    "/System/Applications/Apps.app" \
-    "/System/Applications/System Settings.app" \
-    "/System/Applications/Utilities/Activity Monitor.app" \
-    "/Applications/Google Chrome.app" \
-    "/Applications/Visual Studio Code.app" \
-    "/Applications/Ghostty.app" \
-    "/Applications/Claude.app" \
-    "/Applications/Notion.app" \
-    "/Applications/Discord.app" \
-    "/System/Applications/Notes.app" \
-    "${HOME}/Applications/Chrome Apps.localized/YouTube Music.app"; do
-    [ -d "${app}" ] && dockutil --no-restart --add "${app}" >/dev/null
-  done
-else
-  echo "warn: dockutil not found. Run 'brew install dockutil' and rerun 'chezmoi apply'." >&2
-fi
+# dockutil comes from the Brewfile, which script 01 installs first.
+dockutil --no-restart --remove all >/dev/null 2>&1 || true
+for app in \
+  "/System/Applications/Apps.app" \
+  "/System/Applications/System Settings.app" \
+  "/System/Applications/Utilities/Activity Monitor.app" \
+  "/Applications/Google Chrome.app" \
+  "/Applications/Visual Studio Code.app" \
+  "/Applications/Ghostty.app" \
+  "/Applications/Claude.app" \
+  "/Applications/Notion.app" \
+  "/Applications/Discord.app" \
+  "/System/Applications/Notes.app" \
+  "${HOME}/Applications/Chrome Apps.localized/YouTube Music.app"; do
+  [ -d "${app}" ] && dockutil --no-restart --add "${app}" >/dev/null
+done
 killall Dock || true
 
 defaults write com.apple.screencapture disable-shadow -bool true

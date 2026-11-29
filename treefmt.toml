@@ -1,5 +1,6 @@
-# treefmt: one formatter per file type. Walks the tree, respects .gitignore,
-# and dispatches to each tool. Owns all file selection so no per-tool ignore
+# treefmt: formatters and linters per file type. Walks the tree, respects
+# .gitignore, and dispatches to each tool; a linter that exits non-zero fails
+# `treefmt --ci`. Owns all file selection so no per-tool ignore
 # files (.prettierignore, taplo.toml) are needed at the repo root.
 #
 # Chezmoi templates (*.tmpl) hold Go template syntax that these formatters
@@ -22,3 +23,21 @@ command = "taplo"
 options = ["fmt"]
 includes = ["*.toml"]
 excludes = ["*.tmpl"]
+
+[formatter.shellcheck]
+command = "shellcheck"
+includes = ["*.sh", "*.bash", "*.zsh", ".zshrc"]
+excludes = ["*.tmpl"]
+
+# bats idioms (literal-string checks, per-test subshells) trip info-level
+# checks that are not real bugs, so bats files only fail on warnings.
+[formatter.shellcheck-bats]
+command = "shellcheck"
+options = ["--severity=warning"]
+includes = ["*.bats"]
+
+# Workflow semantics prettier cannot check: expressions, runner labels, job
+# needs, and shellcheck over embedded run: scripts.
+[formatter.actionlint]
+command = "actionlint"
+includes = [".github/workflows/*.yaml"]
