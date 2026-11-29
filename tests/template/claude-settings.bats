@@ -4,12 +4,13 @@
 
 load '../helpers'
 
-@test "settings enable global plugins and only register disabled ones" {
+@test "settings enable every ai.yaml plugin and register its marketplace" {
   run -0 render_chezmoi_template "$DOTFILES_ROOT/home/dot_claude/settings.json.tmpl"
   run -0 jq -r '(.enabledPlugins | keys[]), (.extraKnownMarketplaces | keys[] | "marketplace:" + .)' <<<"$output"
 
   has "$output" 'catppuccin@claude-themes'
-  lacks "$output" 'ponytail@ponytail'
+  has "$output" 'ponytail@ponytail'
+  has "$output" 'mattpocock-skills@mattpocock'
   has "$output" 'marketplace:ponytail'
   lacks "$output" 'marketplace:claude-plugins-official'
 }

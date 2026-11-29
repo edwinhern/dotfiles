@@ -14,7 +14,7 @@ set -uo pipefail
 export PATH="/opt/homebrew/bin:$PATH"
 command -v claude >/dev/null 2>&1 || { echo "warn: claude not on PATH, skipping plugin sync" >&2; exit 0; }
 
-# settings.json.tmpl owns the enabled/disabled rule; read its result instead of repeating it.
+# settings.json.tmpl owns the enabled list; read its result instead of repeating it.
 # Abort on a missing or broken file: an empty list would uninstall every plugin.
 wanted=$(jq -r '.enabledPlugins | keys[]' "$HOME/.claude/settings.json") || { echo "error: cannot read enabledPlugins from ~/.claude/settings.json" >&2; exit 1; }
 

@@ -7,10 +7,6 @@
 # Removing an entry disables the plugin on the next apply, and script 04
 # uninstalls it so Claude Code deletes its cache 14 days later.
 #
-# disabled: true registers the marketplace without enabling the plugin. Enable it
-# for one repo with `claude plugin install <id> --scope local` from that repo, or
-# drop the flag to turn it on everywhere.
-#
 # Plugins wanted in Claude Desktop and claude.ai too (context7, humanizer,
 # i-have-adhd) belong on the claude.ai account instead. They sync into Claude Code as
 # <name>@synced, so listing them here would load them twice.
@@ -18,10 +14,8 @@ ai:
   plugins:
     - id: ponytail@ponytail
       repo: dietrichgebert/ponytail
-      disabled: true
     - id: mattpocock-skills@mattpocock
       repo: mattpocock/skills
-      disabled: true
     # Terminal theme, matching Ghostty and VS Code. Selected in settings.json.
     - id: catppuccin@claude-themes
       repo: matcra587/claude-themes

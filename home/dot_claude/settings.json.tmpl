@@ -3,7 +3,7 @@
 {{- $marketplaces := dict -}}
 {{- range .ai.plugins -}}
 {{-   if get . "repo" }}{{ $_ := set $marketplaces (splitList "@" .id | last) (dict "source" (dict "source" "github" "repo" .repo) "autoUpdate" true) }}{{ end -}}
-{{-   if not (get . "disabled") }}{{ $_ := set $enabled .id true }}{{ end -}}
+{{-   $_ := set $enabled .id true -}}
 {{- end -}}
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
