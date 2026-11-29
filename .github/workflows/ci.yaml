@@ -48,8 +48,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/scripts"
           # Install only mise from Homebrew. The job tests PATH handling between
           # scripts, not the full cask list, and mas needs an App Store sign-in.
-          chezmoi execute-template --source "$PWD/home" \
-            --override-data '{"packages":{"homebrew":{"formulas":["mise"],"casks":[],"mas":[]}}}' \
+          cp -R "$PWD/home" "$RUNNER_TEMP/src"
+          echo 'brew "mise"' >"$RUNNER_TEMP/src/dot_Brewfile"
+          chezmoi execute-template --source "$RUNNER_TEMP/src" \
             <home/.chezmoiscripts/run_onchange_02_install-packages.sh.tmpl >"$RUNNER_TEMP/scripts/02.sh"
           chezmoi execute-template --source "$PWD/home" \
             <home/.chezmoiscripts/run_onchange_after_03_install-mise-tools.sh.tmpl >"$RUNNER_TEMP/scripts/03.sh"

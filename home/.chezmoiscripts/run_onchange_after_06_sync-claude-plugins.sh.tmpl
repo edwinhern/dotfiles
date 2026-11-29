@@ -13,12 +13,14 @@ set -uo pipefail
 {{ template "homebrew-shellenv" . }}
 command -v claude >/dev/null 2>&1 || { echo "warn: claude not on PATH, skipping plugin sync" >&2; exit 0; }
 
-wanted=({{ range .ai.plugins }}{{ if not (get . "disabled") }} "{{ .id }}"{{ end }}{{ end }} )
+# settings.json.tmpl owns the enabled/disabled rule; read its result instead of repeating it.
+# Abort on a missing or broken file: an empty list would uninstall every plugin.
+wanted=$(jq -r '.enabledPlugins | keys[]' "$HOME/.claude/settings.json") || { echo "error: cannot read enabledPlugins from ~/.claude/settings.json" >&2; exit 1; }
 
 # @skills-dir entries are folders under ~/.claude/skills, not marketplace installs.
 claude plugin list --json |
   jq -r '.[] | select(.scope == "user" and (.id | endswith("@skills-dir") | not)) | .id' |
   while read -r id; do
-    [[ " ${wanted[*]:-} " == *" $id "* ]] && continue
+    grep -qxF "$id" <<<"$wanted" && continue
     claude plugin uninstall "$id" --scope user --yes || echo "warn: failed to uninstall $id" >&2
   done
