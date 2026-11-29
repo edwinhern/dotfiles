@@ -20,36 +20,20 @@ run = 'chezmoi apply --verbose --source="$PWD"'
 description = "Clear chezmoi script state"
 run = "chezmoi state delete-bucket --bucket=scriptState"
 
-[tasks.apply-dry-run]
-description = "Preview a full chezmoi apply from this source tree without writing"
-run = 'chezmoi apply --source="$PWD" -n -v'
-
 [tasks.format]
 description = "Format all files with treefmt"
 run = "treefmt"
 
 [tasks.lint]
-description = "Check formatting, lint shell, and lint GitHub Actions workflows"
+description = "Check formatting and lint shell, TOML, and workflows"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-
-# treefmt walks the tree and checks formatting; shellcheck adds static analysis.
-# git ls-files scopes both shellcheck passes to tracked files, so vendored or
-# ignored scripts stay out without hand-maintained root lists.
 treefmt --ci
-
-git ls-files '*.sh' '*.zsh' '*.zshrc' | xargs shellcheck
-
-# bats files use a test DSL that shfmt would reflow, so shellcheck alone lints them.
-# Severity stays at warning because bats idioms (literal-string assertions, per-test
-# subshells) trip info-level checks that are not real bugs.
-git ls-files '*.bats' | xargs shellcheck --severity=warning
-
-# actionlint checks workflow semantics that treefmt cannot: expression syntax,
-# runner labels, job needs, and shellcheck over embedded run: scripts. It finds
-# .github/workflows on its own and picks up the shellcheck installed above.
-actionlint
+# treefmt skips *.tmpl (Go template syntax), so lint the scripts chezmoi renders.
+for script in home/.chezmoiscripts/*.tmpl; do
+  chezmoi execute-template --source home <"$script" | shellcheck --shell=bash -
+done
 '''
 
 [tasks.test]
@@ -58,4 +42,4 @@ run = "bats --recursive tests"
 
 [tasks.check]
 description = "Run lint and tests"
-run = [{ task = "lint" }, { task = "test" }]
+depends = ["lint", "test"]

@@ -1,0 +1,54 @@
+# Applied to ~/.Brewfile. Script 01 installs it on change; check drift with
+# `brew bundle check --global` and preview removals with `brew bundle cleanup --global`.
+
+brew "dockutil"
+brew "fastfetch"
+brew "gh"
+brew "git-delta"
+brew "mise"
+brew "mas"
+brew "starship"
+brew "ripgrep"
+brew "zoxide"
+brew "fd"
+brew "fzf"
+
+# fonts
+cask "font-monaspace"
+cask "font-jetbrains-mono-nerd-font"
+# apps
+cask "google-chrome"
+cask "ghostty"
+cask "raycast"
+cask "rectangle"
+cask "superwhisper"
+cask "visual-studio-code"
+cask "claude"
+cask "claude-code"
+cask "cleanshot"
+cask "discord"
+cask "notion"
+cask "synology-drive"
+cask "tailscale-app"
+
+mas "Klack", id: 6446206067
+
+# VS Code: core
+vscode "eamodio.gitlens"
+vscode "EditorConfig.EditorConfig"
+vscode "esbenp.prettier-vscode"
+vscode "usernamehw.errorlens"
+# VS Code: ui / dx
+vscode "adpyke.codesnap"
+vscode "edwinhuish.better-comments-next"
+vscode "fosshaas.fontsize-shortcuts"
+vscode "LeonardSSH.vscord"
+# VS Code: themes
+vscode "Catppuccin.catppuccin-vsc-icons"
+vscode "Catppuccin.catppuccin-vsc"
+# VS Code: markdown
+vscode "shd101wyy.markdown-preview-enhanced"
+# VS Code: frontend
+vscode "biomejs.biome"
+vscode "bradlc.vscode-tailwindcss"
+vscode "csstools.postcss"

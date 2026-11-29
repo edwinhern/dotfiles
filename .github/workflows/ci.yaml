@@ -29,8 +29,8 @@ jobs:
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
       - uses: jdx/mise-action@e6a8b3978addb5a52f2b4cd9d91eafa7f0ab959d # v4.2.0
-      - name: Dry-run apply
-        run: mise apply-dry-run
+      - name: Diff full apply
+        run: mise diff
 
   bootstrap_scripts:
     name: Bootstrap scripts (fresh shell)
@@ -46,15 +46,10 @@ jobs:
       - name: Render scripts
         run: |
           mkdir -p "$RUNNER_TEMP/scripts"
-          # Install only mise from Homebrew. The job tests PATH handling between
-          # scripts, not the full cask list, and mas needs an App Store sign-in.
-          chezmoi execute-template --source "$PWD/home" \
-            --override-data '{"packages":{"homebrew":{"formulas":["mise"],"casks":[],"mas":[]}}}' \
-            <home/.chezmoiscripts/run_onchange_02_install-packages.sh.tmpl >"$RUNNER_TEMP/scripts/02.sh"
-          chezmoi execute-template --source "$PWD/home" \
-            <home/.chezmoiscripts/run_onchange_after_03_install-mise-tools.sh.tmpl >"$RUNNER_TEMP/scripts/03.sh"
-          chezmoi execute-template --source "$PWD/home" \
-            <home/.chezmoiscripts/run_onchange_after_06_sync-claude-plugins.sh.tmpl >"$RUNNER_TEMP/scripts/06.sh"
+          for n in 01 02 04; do
+            chezmoi execute-template --source "$PWD/home" \
+              <"home/.chezmoiscripts/run_onchange_after_${n}_"*.sh.tmpl >"$RUNNER_TEMP/scripts/$n.sh"
+          done
           # Run each script the way chezmoi does on a fresh Mac: from $HOME with
           # a bare system PATH and no Homebrew, mise, or node. The token only
           # avoids GitHub API rate limits when mise downloads tools.
@@ -65,15 +60,18 @@ jobs:
             MISE_GITHUB_TOKEN="$MISE_GITHUB_TOKEN" \
             PATH=/usr/bin:/bin:/usr/sbin:/sbin bash "$@"
           SH
-      - name: Write mise config
-        # chezmoi applies files before after_ scripts, so script 03 sees this.
+      - name: Write home files the scripts read
+        # chezmoi writes files before after_ scripts, so the scripts see these.
+        # The Brewfile holds only mise: the job tests PATH handling between
+        # scripts, not the full cask list, and mas needs an App Store sign-in.
         run: |
+          echo 'brew "mise"' >"$HOME/.Brewfile"
           mkdir -p "$HOME/.config/mise"
           chezmoi cat --source "$PWD" "$HOME/.config/mise/config.toml" >"$RUNNER_TEMP/mise-config.toml"
           mv "$RUNNER_TEMP/mise-config.toml" "$HOME/.config/mise/config.toml"
-      - name: Script 02 (Homebrew packages)
+      - name: Script 01 (Homebrew packages)
+        run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/01.sh"
+      - name: Script 02 (mise tools)
         run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/02.sh"
-      - name: Script 03 (mise tools)
-        run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/03.sh"
-      - name: Script 06 (Claude plugins)
-        run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/06.sh"
+      - name: Script 04 (Claude plugins)
+        run: bash "$RUNNER_TEMP/scripts/run-clean.sh" "$RUNNER_TEMP/scripts/04.sh"
